@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYY STORE - ENTERPRISE DASHBOARD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #060b17;
+            --bg-card: rgba(14, 23, 47, 0.6);
+            --bg-input: #0f172a;
+            --accent-blue: #38bdf8;
+            --accent-blue-hover: #0284c7;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --text-main: #ffffff;
+            --text-muted: #64748b;
+            --border-color: rgba(56, 189, 248, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SCREEN WRAPPERS --- */
+        #auth-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999;
+            background: var(--bg-main);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        #main-dashboard {
+            display: none;
+            opacity: 0;
+            padding-bottom: 100px;
+            transition: opacity 0.4s ease;
+        }
+
+        /* --- AUTH STYLE (NEO-GLASS) --- */
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 35px 25px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            text-align: center;
+        }
+
+        .auth-logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .auth-logo span { color: var(--accent-blue); }
+        
+        .auth-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(0,0,0,0.2);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 9px;
+            transition: 0.2s;
+        }
+        .auth-tab.active {
+            background: var(--accent-blue);
+            color: var(--bg-main);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- STICKY NAVBAR --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(6, 11, 23, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .nav-left { display: flex; align-items: center; gap: 15px; }
+        .logo-text { font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px; }
+        .logo-text span { color: var(--accent-blue); }
+
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .noti-box { position: relative; cursor: pointer; }
+        .noti-badge {
+            position: absolute;
+            top: -5px; right: -5px;
+            background: #ef4444; color: white;
+            font-size: 0.65rem; font-weight: 700;
+            padding: 2px 5px; border-radius: 50%;
+        }
+
+        .profile-circle {
+            width: 35px; height: 35px;
+            background: linear-gradient(135deg, #0284c7, var(--accent-blue));
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: 700; font-size: 0.85rem; color: var(--bg-main);
+        }
+
+        /* --- GLOBAL APPLICATION PAGE LAYOUT --- */
+        .app-page {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .app-page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- REUSABLE CARD COMPONENTS --- */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .card-header-icon { position: absolute; top: 20px; right: 20px; color: var(--text-muted); font-size: 1rem; }
+        .card-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-value { font-size: 1.8rem; font-weight: 800; margin: 8px 0 4px 0; }
+        .card-subtext { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* --- BUTTONS --- */
+        .btn-primary {
+            background: var(--accent-blue);
+            color: var(--bg-main);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .btn-primary:active { transform: scale(0.98); background: var(--accent-blue-hover); }
+
+        /* --- PROFILE HEADER ELEMENTS --- */
+        .user-section { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .avatar-text-fallback {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, #0284c7, var(--accent-blue));
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.4rem; font-weight: 800; color: var(--bg-main);
+            border: 2px solid var(--accent-blue);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .user-title p { color: var(--text-muted); font-size: 0.85rem; }
+        .user-title h2 { font-size: 1.3rem; font-weight: 700; }
+
+        .action-badges { display: flex; gap: 10px; margin-bottom: 20px; }
+        .badge-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 10px 16px; border-radius: 12px;
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.85rem; font-weight: 700; cursor: pointer;
+        }
+        .badge-btn.role-owner i { color: #a855f7; }
+        .badge-btn.role-member i { color: #38bdf8; }
+
+        .progress-container { margin-bottom: 20px; }
+        .progress-text { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; font-weight: 600;}
+        .progress-bar-bg { width: 100%; height: 6px; background: #111827; border-radius: 10px; overflow: hidden; }
+        .progress-bar-fill { width: 35%; height: 100%; background: linear-gradient(90deg, #0284c7, var(--accent-blue)); }
+
+        .info-ticker {
+            background: rgba(56, 189, 248, 0.05); border: 1px dashed rgba(56, 189, 248, 0.2);
+            padding: 12px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; overflow: hidden; margin-bottom: 20px;
+        }
+        .ticker-text { white-space: nowrap; animation: runningText 18s linear infinite; }
+        @keyframes runningText { 0% { transform: translate3d(100%,0,0); } 100% { transform: translate3d(-100%,0,0); } }
+
+        /* --- GRID UTAMA --- */
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 15px; }
+        .grid-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+        }
+        .icon-square {
+            width: 42px; height: 42px; border-radius: 10px; background: rgba(56, 189, 248, 0.1);
+            display: flex; justify-content: center; align-items: center; color: var(--accent-blue); font-size: 1.1rem;
+        }
+        .grid-card h3 { font-size: 0.9rem; font-weight: 700; }
+        .grid-card p { color: var(--text-muted); font-size: 0.7rem; }
+
+        /* --- POPULAR APPS --- */
+        .section-title-container { display: flex; justify-content: space-between; align-items: center; margin: 15px 0 10px 0; }
+        .section-title { font-size: 1rem; font-weight: 700; }
+        .view-all-link { color: var(--accent-blue); font-size: 0.8rem; text-decoration: none; font-weight: 600; }
+        
+        .horizontal-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+        .horizontal-scroll::-webkit-scrollbar { display: none; }
+        
+        .pop-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 15px; min-width: 110px; text-align: center; cursor: pointer; flex-shrink: 0;
+        }
+        .pop-icon-circle {
+            width: 45px; height: 45px; border-radius: 50%; margin: 0 auto 8px auto;
+            display: flex; justify-content: center; align-items: center; font-size: 1.4rem;
+        }
+        .pop-card p { font-size: 0.8rem; font-weight: 600; }
+
+        /* --- FORM CONTROLS & FILTER TABS --- */
+        .search-wrapper { position: relative; margin-bottom: 15px; }
+        .search-wrapper i { position: absolute; top: 14px; left: 15px; color: var(--text-muted); }
+        .form-input {
+            width: 100%; background: var(--bg-input); border: 1px solid var(--border-color);
+            padding: 12px 12px 12px 42px; border-radius: 12px; color: white; font-size: 0.85rem; outline: none;
+        }
+        .form-select {
+            width: 100%; background: var(--bg-input); border: 1px solid var(--border-color);
+            padding: 12px; border-radius: 12px; color: white; font-size: 0.85rem; outline: none; margin-bottom: 12px;
+        }
+
+        .filter-tabs-scroll { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 15px; scrollbar-width: none;}
+        .filter-tab {
+            padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.03);
+            font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer; white-space: nowrap;
+        }
+        .filter-tab.active { background: var(--accent-blue); color: var(--bg-main); }
+
+        /* --- PRODUCT CATALOG --- */
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .prod-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 15px; position: relative; }
+        .prod-badge { position: absolute; top: 12px; right: 12px; background: #0284c7; color: white; font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+        .prod-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .prod-img { width: 35px; height: 35px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .prod-name { font-size: 0.85rem; font-weight: 700; }
+        .prod-stock { font-size: 0.7rem; color: var(--text-muted); }
+        .prod-price { font-size: 1rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 10px; }
+        .prod-actions { display: flex; gap: 6px; }
+        .btn-action-add { background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 8px; width: 35px; color: white; cursor: pointer;}
+
+        /* --- PROFILE SUB-MENU TABS --- */
+        .sub-nav-tabs { display: flex; background: rgba(255,255,255,0.02); padding: 4px; border-radius: 12px; margin-bottom: 15px; overflow-x: auto; }
+        .sub-tab { flex: 1; text-align: center; padding: 10px; font-size: 0.8rem; font-weight: 700; border-radius: 10px; color: var(--text-muted); cursor: pointer; white-space: nowrap;}
+        .sub-tab.active { background: var(--accent-blue); color: var(--bg-main); }
+
+        /* --- FIXED BOTTOM NAVIGATION --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(10, 17, 36, 0.92); backdrop-filter: blur(15px);
+            border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; padding: 10px 0; z-index: 1000;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; gap: 4px; flex: 1; }
+        .nav-item i { font-size: 1.2rem; }
+        .nav-item.active { color: var(--accent-blue); text-shadow: 0 0 10px var(--accent-glow); }
+        .nav-item.center-btn { position: relative; top: -14px; }
+        .nav-item.center-btn .icon-circle {
+            width: 52px; height: 52px; background: linear-gradient(135deg, #0284c7, var(--accent-blue)); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; color: var(--bg-main); font-size: 1.4rem; box-shadow: 0 5px 20px rgba(56, 189, 248, 0.4); border: 4px solid var(--bg-main);
+        }
+
+        /* --- POPUP ALERT MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(8px);
+            z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.2s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box { background: #0b1329; border: 1px solid var(--border-color); width: 85%; max-width: 400px; border-radius: 20px; padding: 25px; text-align: center; transform: scale(0.8); transition: 0.2s ease; }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-box i.main-icon { font-size: 3rem; color: var(--accent-blue); margin-bottom: 15px; }
+        .modal-box h3 { margin-bottom: 10px; }
+        .modal-box p { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- ================= 0. INTERFACE AUTHENTICATION SCREEN ================= -->
+    <div id="auth-screen">
+        <div class="auth-card">
+            <div class="auth-logo">NOKOSKYY<span>.ID</span></div>
+            <div class="auth-subtitle" id="auth-sub">Silahkan isi form masuk untuk akses panel.</div>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tab-login" onclick="toggleAuthMode('login')">Masuk</div>
+                <div class="auth-tab" id="tab-register" onclick="toggleAuthMode('register')">Daftar</div>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <!-- INPUT NAMA / USERNAME (Sekarang Selalu Ada di Login & Register) -->
+                <div class="form-group" id="group-nama">
+                    <label id="label-nama">Nama / Username</label>
+                    <div class="search-wrapper" style="margin: 0;">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="auth-nama" class="form-input" placeholder="Masukkan nama atau username" required>
+                    </div>
+                </div>
+
+                <!-- INPUT EMAIL -->
+                <div class="form-group">
+                    <label>Alamat Email</label>
+                    <div class="search-wrapper" style="margin: 0;">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" id="auth-email" class="form-input" placeholder="nama@domain.com" required>
+                    </div>
+                </div>
+
+                <!-- INPUT PASSWORD -->
+                <div class="form-group">
+                    <label>Kata Sandi</label>
+                    <div class="search-wrapper" style="margin: 0;">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="auth-password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="margin-top: 10px;" id="btn-auth-submit">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= APPLICATION INTERFACE DASHBOARD ================= -->
+    <div id="main-dashboard">
+        
+        <!-- NAVBAR UTAMA -->
+        <div class="navbar">
+            <div class="nav-left">
+                <i class="fa-solid fa-bars" style="font-size: 1.2rem; cursor: pointer;" onclick="triggerModal('Menu Sidebar', 'Navigasi panel samping sedang dikonfigurasi.')"></i>
+                <div class="logo-text">NOKOSKYY<span>.ID</span></div>
+            </div>
+            <div class="nav-right">
+                <div class="noti-box" onclick="triggerModal('Notifikasi Sistem', 'Sistem berjalan normal. Layanan otomatis aktif 24 jam penuh.')">
+                    <i class="fa-regular fa-bell" style="font-size: 1.2rem;"></i>
+                    <div class="noti-badge">1</div>
+                </div>
+                <div class="profile-circle" id="nav-avatar">NK</div>
+            </div>
+        </div>
+
+        <!-- 1. PAGE BERANDA -->
+        <div id="page-beranda" class="app-page active">
+            <div class="user-section">
+                <div class="avatar-text-fallback" id="dash-avatar">NK</div>
+                <div class="user-title">
+                    <p>Halo kembali,</p>
+                    <h2 id="dash-username">@user</h2>
+                </div>
+            </div>
+
+            <div class="action-badges">
+                <!-- BADGE ROLE DINAMIS (Bisa berubah jadi OWNER atau MEMBER) -->
+                <div class="badge-btn role-member" id="user-role-badge" onclick="triggerModal('Informasi Tingkat Akun', 'Role akun Anda saat ini ditentukan berdasarkan username pendaftaran.')">
+                    <i class="fa-solid fa-user"></i> <span id="user-role-text">ROLE MEMBER</span>
+                </div>
+                <div class="badge-btn" onclick="switchTab('topup', 'btn-topup')">
+                    <i class="fa-solid fa-circle-plus" style="color: var(--accent-blue);"></i> Top Up
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span>Progress ke <strong>Silver</strong></span>
+                    <span style="color: var(--accent-blue);">Rp 0 / 100.000</span>
+                </div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+            </div>
+
+            <div class="info-ticker">
+                <i class="fa-solid fa-bullhorn" style="color: var(--accent-blue);"></i>
+                <div class="ticker-text">Selamat datang di NOKOSKYY.ID Platform nomor kosong instan terpercaya. Gunakan saldo QRIS instan buat transaksi kilat!</div>
+            </div>
+
+            <div class="menu-grid">
+                <div class="grid-card" onclick="switchTab('beli', 'btn-beli')">
+                    <div class="icon-square"><i class="fa-solid fa-cart-shopping"></i></div>
+                    <div>
+                        <h3>Beli OTP</h3>
+                        <p>478+ aplikasi siap</p>
+                    </div>
+                </div>
+                <div class="grid-card" onclick="switchTab('topup', 'btn-topup')">
+                    <div class="icon-square"><i class="fa-solid fa-wallet"></i></div>
+                    <div>
+                        <h3>Top Up</h3>
+                        <p>QRIS instan</p>
+                    </div>
+                </div>
+                <div class="grid-card" onclick="switchTab('riwayat', 'btn-riwayat')">
+                    <div class="icon-square"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div>
+                        <h3>Riwayat</h3>
+                        <p>Semua transaksi</p>
+                    </div>
+                </div>
+                <div class="grid-card" onclick="switchTab('profil', 'btn-profil')">
+                    <div class="icon-square"><i class="fa-solid fa-code"></i></div>
+                    <div>
+                        <h3>API & Docs</h3>
+                        <p>Developer hub</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-grid" style="margin-bottom: 20px;">
+                <div class="card" style="margin: 0; padding: 15px;">
+                    <i class="fa-solid fa-chart-line card-header-icon"></i>
+                    <span class="card-label">Success Rate (30H)</span>
+                    <div class="card-value" style="font-size: 1.5rem;">0,0 %</div>
+                    <p class="card-subtext">0 dari 0 order berhasil</p>
+                </div>
+                <div class="card" style="margin: 0; padding: 15px;">
+                    <i class="fa-solid fa-box card-header-icon"></i>
+                    <span class="card-label">Total Order</span>
+                    <div class="card-value" style="font-size: 1.5rem;">0</div>
+                    <p class="card-subtext">30 hari terakhir</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <i class="fa-solid fa-credit-card card-header-icon"></i>
+                <span class="card-label">Pengeluran</span>
+                <div class="card-value">Rp 0</div>
+                <span class="card-subtext">Sukses 30 hari</span>
+            </div>
+            <div class="card">
+                <i class="fa-solid fa-circle-notch card-header-icon" style="color: #eab308;"></i>
+                <span class="card-label">Pending OTP</span>
+                <div class="card-value">0</div>
+                <span class="card-subtext">Sedang menunggu OTP</span>
+            </div>
+            <div class="card">
+                <i class="fa-solid fa-wallet card-header-icon"></i>
+                <span class="card-label">Saldo Tersedia</span>
+                <div class="card-value">Rp 0</div>
+                <span class="card-subtext">Siap order kapan aja</span>
+            </div>
+
+            <div class="section-title-container">
+                <div class="section-title">Aplikasi Populer</div>
+                <a href="#" class="view-all-link" onclick="switchTab('beli', 'btn-beli')">Semua &rarr;</a>
+            </div>
+            <div class="horizontal-scroll">
+                <div class="pop-card" onclick="switchTab('beli', 'btn-beli')">
+                    <div class="pop-icon-circle" style="background: rgba(34,197,94,0.1); color: #22c55e;"><i class="fa-brands fa-whatsapp"></i></div>
+                    <p>WhatsApp</p>
+                </div>
+                <div class="pop-card" onclick="switchTab('beli', 'btn-beli')">
+                    <div class="pop-icon-circle" style="background: rgba(14,165,233,0.1); color: #0ea5e9;"><i class="fa-brands fa-telegram"></i></div>
+                    <p>Telegram</p>
+                </div>
+                <div class="pop-card" onclick="switchTab('beli', 'btn-beli')">
+                    <div class="pop-icon-circle" style="background: rgba(22,163,74,0.1); color: #16a34a;"><i class="fa-solid fa-motorcycle"></i></div>
+                    <p>Gojek</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. PAGE BELI -->
+        <div id="page-beli" class="app-page">
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 5px;">Beli OTP</h2>
+            <p class="card-subtext" style="margin-bottom: 20px;">Pilih negara dan layanan untuk memulai aktivasi nomor virtual.</p>
+
+            <div class="card" style="padding: 15px; margin-bottom: 15px;">
+                <span class="card-label">Server Pengiriman</span>
+                <select class="form-select" style="margin: 5px 0 0 0;"><option>Server Plus</option><option>Server Utama</option></select>
+            </div>
+
+            <div class="card" style="padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-hourglass-half" style="color: var(--accent-blue);"></i>
+                    <div><h4 style="font-size: 0.9rem;">Order Aktif</h4><p class="card-subtext">0 sedang menunggu</p></div>
+                </div>
+                <i class="fa-solid fa-rotate" style="color: var(--text-muted); cursor: pointer;"></i>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <button class="btn-primary" style="flex: 1;"><i class="fa-solid fa-globe"></i> Per Negara</button>
+                <button class="btn-primary" style="flex: 1; background: rgba(255,255,255,0.03); color: white; border: 1px solid var(--border-color);"><i class="fa-solid fa-tags"></i> Cari Termurah</button>
+            </div>
+
+            <select class="form-select"><option>🇮🇩 Indonesia +62</option></select>
+            <select class="form-select"><option>🔀 Operator: Any</option></select>
+
+            <div class="search-wrapper"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="form-input" placeholder="Cari layanan: WhatsApp, Telegram..."></div>
+
+            <div class="filter-tabs-scroll">
+                <div class="filter-tab active">✨ Populer</div>
+                <div class="filter-tab">WhatsApp</div><div class="filter-tab">Telegram</div><div class="filter-tab">Google</div>
+            </div>
+
+            <div class="product-grid">
+                <!-- LIST PRODUK OTP -->
+                <div class="prod-card">
+                    <div class="prod-badge">Hot</div>
+                    <div class="prod-header">
+                        <div class="prod-img" style="background: #25d366; color: #fff;"><i class="fa-brands fa-whatsapp"></i></div>
+                        <div><div class="prod-name">WhatsApp</div><div class="prod-stock">40.892 stok</div></div>
+                    </div>
+                    <div class="prod-price">Rp 4.276</div>
+                    <div class="prod-actions">
+                        <button class="btn-primary" style="padding: 8px;" onclick="triggerModal('Konfirmasi Beli', 'Kamu akan membeli OTP WhatsApp seharga Rp 4.276?')"><i class="fa-solid fa-bolt"></i> Beli</button>
+                        <button class="btn-action-add"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                </div>
+                <div class="prod-card">
+                    <div class="prod-badge">Hot</div>
+                    <div class="prod-header">
+                        <div class="prod-img" style="background: #24a1de; color: #fff;"><i class="fa-brands fa-telegram"></i></div>
+                        <div><div class="prod-name">Telegram</div><div class="prod-stock">39.877 stok</div></div>
+                    </div>
+                    <div class="prod-price">Rp 3.563</div>
+                    <div class="prod-actions">
+                        <button class="btn-primary" style="padding: 8px;" onclick="triggerModal('Konfirmasi Beli', 'Kamu akan membeli OTP Telegram seharga Rp 3.563?')"><i class="fa-solid fa-bolt"></i> Beli</button>
+                        <button class="btn-action-add"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. PAGE TOP UP -->
+        <div id="page-topup" class="app-page">
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 5px;">Top Up Saldo</h2>
+            <p class="card-subtext" style="margin-bottom: 20px;">Isi saldo akun kamu menggunakan QRIS otomatis 24 Jam.</p>
+            <div class="card" style="text-align: center; padding: 40px 20px;">
+                <i class="fa-solid fa-qrcode" style="font-size: 3rem; color: var(--accent-blue); margin-bottom: 15px;"></i>
+                <h3>QRIS Otomatis</h3>
+                <p class="card-subtext" style="margin-top: 10px; margin-bottom: 20px;">Masukkan nominal top up di bawah untuk generate barcode.</p>
+                <input type="number" class="form-input" style="padding: 12px; text-align: center; margin-bottom: 15px;" placeholder="Minimal Rp 10.000">
+                <button class="btn-primary" onclick="triggerModal('QRIS Generated', 'Sistem QRIS sedang memproses pembuatan kode pembayaran Anda.')">Generate Pembayaran</button>
+            </div>
+        </div>
+
+        <!-- 4. PAGE RIWAYAT -->
+        <div id="page-riwayat" class="app-page">
+            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 5px;">Riwayat</h2>
+            <p class="card-subtext" style="margin-bottom: 20px;">Aktivasi OTP, top up, dan perubahan saldo dalam 30 hari terakhir.</p>
+            <div class="search-wrapper"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="form-input" placeholder="Cari transaksi..."></div>
+            <button class="btn-primary"><i class="fa-solid fa-filter"></i> Filter Riwayat</button>
+        </div>
+
+        <!-- 5. PAGE PROFIL -->
+        <div id="page-profil" class="app-page">
+            <div class="sub-nav-tabs">
+                <div class="sub-tab active">👤 Akun</div>
+                <div class="sub-tab" onclick="triggerModal('API Key', 'Kredensial developer integrasi.')">🔑 API Key</div>
+            </div>
+
+            <div class="card">
+                <i class="fa-regular fa-user card-header-icon"></i>
+                <h3 style="font-size: 1.1rem; margin-bottom: 2px;">Informasi Akun</h3>
+                <p class="card-subtext" style="margin-bottom: 20px;">Detail pendaftaran session ini</p>
+
+                <label class="card-label" style="display:block; margin-bottom:5px;">Username Terdaftar</label>
+                <div class="search-wrapper" style="margin-bottom: 15px;">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="text" id="prof-display-name" class="form-input" readonly>
+                </div>
+
+                <label class="card-label" style="display:block; margin-bottom:5px;">Email Terdaftar</label>
+                <div class="search-wrapper" style="margin: 0;">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input type="email" id="prof-display-email" class="form-input" readonly>
+                </div>
+            </div>
+        </div>
+
+        <!-- FIXED BOTTOM NAVIGATION BAR -->
+        <div class="bottom-nav">
+            <div class="nav-item active" id="btn-beranda" onclick="switchTab('beranda', 'btn-beranda')">
+                <i class="fa-solid fa-house"></i><span>Beranda</span>
+            </div>
+            <div class="nav-item" id="btn-beli" onclick="switchTab('beli', 'btn-beli')">
+                <i class="fa-solid fa-comments-dollar"></i><span>Beli</span>
+            </div>
+            <div class="nav-item center-btn" id="btn-topup" onclick="switchTab('topup', 'btn-topup')">
+                <div class="icon-circle"><i class="fa-solid fa-plus"></i></div>
+                <span style="margin-top: 3px;">Top Up</span>
+            </div>
+            <div class="nav-item" id="btn-riwayat" onclick="switchTab('riwayat', 'btn-riwayat')">
+                <i class="fa-regular fa-clock"></i><span>Riwayat</span>
+            </div>
+            <div class="nav-item" id="btn-profil" onclick="switchTab('profil', 'btn-profil')">
+                <i class="fa-regular fa-user"></i><span>Profil</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ENGINE POPUP -->
+    <div class="modal-overlay" id="popupModal">
+        <div class="modal-box">
+            <i class="fa-solid fa-circle-info main-icon" id="mIcon"></i>
+            <h3 id="mTitle">Notifikasi</h3>
+            <p id="mDesc">Deskripsi...</p>
+            <button class="btn-primary" onclick="closeModal()">Mengerti</button>
+        </div>
+    </div>
+
+    <!-- SYSTEM SCRIPT CONTROLLER -->
+    <script {nonce}>
+        let authMode = 'login';
+
+        function toggleAuthMode(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const btnAuth = document.getElementById('btn-auth-submit');
+            const authSub = document.getElementById('auth-sub');
+            const labelNama = document.getElementById('label-nama');
+            const inputNama = document.getElementById('auth-nama');
+
+            if (mode === 'login') {
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                labelNama.innerText = 'Nama / Username';
+                inputNama.placeholder = 'Masukkan nama atau username';
+                btnAuth.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk Sekarang';
+                authSub.innerText = 'Silahkan isi form masuk untuk akses panel.';
+            } else {
+                tabLogin.classList.remove('active');
+                tabRegister.classList.add('active');
+                labelNama.innerText = 'Nama Lengkap Baru';
+                inputNama.placeholder = 'Contoh: Kyy Store Owner';
+                btnAuth.innerHTML = '<i class="fa-solid fa-user-plus"></i> Selesaikan Pendaftaran';
+                authSub.innerText = 'Lengkapi form untuk mendaftarkan akun retail baru Anda.';
+            }
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            
+            const namaValue = document.getElementById('auth-nama').value.trim();
+            const emailValue = document.getElementById('auth-email').value;
+            
+            // Format teks nama jadi gaya username kyy
+            let rawUsername = namaValue.toLowerCase().replace(/\s+/g, '');
+            if (!rawUsername.startsWith('@')) {
+                rawUsername = '@' + rawUsername;
+            }
+
+            // --- DETEKSI AUTOMATIC ROLE SYSTEM ---
+            const roleBadge = document.getElementById('user-role-badge');
+            const roleText = document.getElementById('user-role-text');
+            
+            // Jika yang login mengandung nama owner utama, ubah jadi role OWNER premium
+            if (rawUsername.includes('kyy') || rawUsername.includes('kyyzz') || rawUsername.includes('kyyr')) {
+                roleBadge.className = "badge-btn role-owner";
+                roleBadge.style.border = "1px solid rgba(168, 85, 247, 0.3)";
+                roleText.innerHTML = '<i class="fa-solid fa-crown" style="color: #a855f7;"></i> ROLE OWNER';
+            } else {
+                // Selain itu, orang lain otomatis jadi MEMBER retail biasa
+                roleBadge.className = "badge-btn role-member";
+                roleBadge.style.border = "1px solid var(--border-color)";
+                roleText.innerHTML = '<i class="fa-solid fa-user" style="color: var(--accent-blue);"></i> ROLE MEMBER';
+            }
+
+            // Ambil 2 huruf pertama untuk dijadikan inisial avatar profil bulat
+            let initialText = namaValue.substring(0, 2).toUpperCase();
+            if (initialText.length < 2) initialText = "NK";
+
+            // Suntik data ke komponen DOM Dashboard
+            document.getElementById('dash-username').innerText = rawUsername;
+            document.getElementById('nav-avatar').innerText = initialText;
+            document.getElementById('dash-avatar').innerText = initialText;
+            document.getElementById('prof-display-name').value = namaValue;
+            document.getElementById('prof-display-email').value = emailValue;
+
+            // Efek transisi menyembunyikan Auth UI & memunculkan Dashboard UI
+            const authScreen = document.getElementById('auth-screen');
+            const mainDash = document.getElementById('main-dashboard');
+
+            authScreen.style.opacity = '0';
+            authScreen.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                authScreen.style.display = 'none';
+                mainDash.style.display = 'block';
+                setTimeout(() => {
+                    mainDash.style.opacity = '1';
+                }, 50);
+            }, 400);
+        }
+
+        function switchTab(pageId, buttonId) {
+            document.querySelectorAll('.app-page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById(buttonId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function triggerModal(title, desc) {
+            document.getElementById('mTitle').innerText = title;
+            document.getElementById('mDesc').innerText = desc;
+            document.getElementById('popupModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('popupModal').classList.remove('active');
+        }
+
+        window.onclick = function(e) {
+            if (e.target == document.getElementById('popupModal')) closeModal();
+        }
+    </script>
+</body>
+</html>
